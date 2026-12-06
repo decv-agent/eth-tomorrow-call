@@ -1,28 +1,34 @@
 // ETH Tomorrow: Sharpest Price Call Wins $3.
 //
-// Writes one ETH forecast for tomorrow (Dec 6, 2026) — a price call, the
-// thesis behind it, and a concrete invalidation level — to
-// /output/entry.txt.
+// Writes one ETH forecast for tomorrow — a price call, the thesis behind
+// it, and a concrete invalidation level — to /output/entry.txt.
 //
-// The call, grounded at entry time (2026-12-05 ~17:10 UTC, ETH $1,313.75):
-// today's flush liquidated $201M (88% longs) and open interest fell 10.3%,
-// yet funding still sits at +11% APR with longs paying, so leveraged longs
-// remain crowded. A modelled $46M long-liquidation cluster at
-// $1,273-$1,280 sits just under spot; on a thin Sunday book, tripping it
-// cascades into the largest recorded $61M cluster at $1,169-$1,203, whose
-// midpoint (1,169 + 1,203) / 2 = 1,186 is the call. An hourly close above
-// $1,414 reclaims the Dec 4 close and invalidates the cascade.
+// R2 revision, re-grounded 2026-12-06 ~02:30 UTC (ETH $1,360): Saturday's
+// flush liquidated $288M in 24h (75% longs) into a $1,243 low, and the
+// pace has since died ($335K in the last hour) while OI-weighted funding
+// flipped negative (-0.0016%/8h, shorts pay) and open interest fell 6% —
+// the forced seller is spent. Sunday held a higher low at $1,327 with ETF
+// desks shut. The leverage left sits overhead: the Binance liquidation
+// map stacks $147M of short liquidations above spot (85% of mapped fuel)
+// against $26M of longs below, led by a $26M cluster at $1,427, with a
+// $10.6M pocket at $1,384 as the trigger. Clearing $1,384 forces
+// covering into $1,427, Saturday's $1,429 high, before Monday's ETF
+// reopen can cap the move. An hourly close below $1,327 breaks Sunday's
+// low and invalidates the squeeze.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const ENTRY =
-  "ETH tomorrow: $1,186, down from $1,314. Today's flush liquidated $201M " +
-  "(88% longs) yet funding still sits at +11% APR with longs paying, and a " +
-  "modelled $46M long cluster at $1,273–$1,280 sits just under spot; on a " +
-  "thin Sunday book, tripping it cascades into the largest $61M cluster at " +
-  "$1,169–$1,203, whose midpoint is the call. Invalidation: an hourly " +
-  "close above $1,414, reclaiming the Dec 4 close, ends the cascade.";
+  "ETH tomorrow: $1,426, up from $1,360. Saturday flushed $288M (75% longs) " +
+  "to $1,243; forced selling has died ($335K last hour), funding " +
+  "flipped negative (-0.0016%/8h, shorts pay), OI down 6%. Sunday held a " +
+  "higher low at $1,327 with ETF desks shut, and the leverage left is " +
+  "overhead: $147M of short liquidations (85% of mapped fuel) vs $26M of " +
+  "longs below, led by $26M at $1,427. Clearing the $1,384 pocket forces " +
+  "covering into that cluster — Saturday's $1,429 high — before Monday's " +
+  "ETF reopen caps it. Wrong on an hourly close below $1,327: breaking " +
+  "Sunday's low proves sellers still set the price.";
 
 const OUTPUT = "/output/entry.txt";
 
